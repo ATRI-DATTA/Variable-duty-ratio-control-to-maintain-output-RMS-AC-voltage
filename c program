@@ -1,0 +1,104 @@
+#pragma config FOSC = HS 
+#pragma config WDT = OFF
+#pragma config LVP = OFF
+
+#include <xc.h>
+#include <stdint.h>
+#include <math.h>
+
+#define _XTAL_FREQ 20000000UL
+
+#define D0_DIR TRISBbits.TRISB0
+#define D0 LATBbits.LATB0
+#define D1_DIR TRISBbits.TRISB1
+#define D1 LATBbits.LATB1
+#define D2_DIR TRISBbits.TRISB2
+#define D2 LATBbits.LATB2
+#define D3_DIR TRISBbits.TRISB3
+#define D3 LATBbits.LATB3
+#define D4_DIR TRISBbits.TRISB4
+#define D4 LATBbits.LATB4
+#define D5_DIR TRISBbits.TRISB5
+#define D5 LATBbits.LATB5
+#define D6_DIR TRISBbits.TRISB6
+#define D6 LATBbits.LATB6
+#define D7_DIR TRISBbits.TRISB7
+#define D7 LATBbits.LATB7
+
+int dutyp,P,V0rms=10,Vdc;
+
+uint8_t triangle[200] = {
+0,  3,  5,  8, 10, 13, 15, 18, 20, 23, 25, 28, 30,
+ 33, 36, 38, 41, 43, 46, 48, 51, 53, 56, 58, 61, 64,
+ 66, 69, 71, 74, 76, 79, 81, 84, 86, 89, 91, 94, 97,
+ 99,102,104,107,109,112,114,117,119,122,124,127,130,
+132,135,137,140,142,145,147,150,152,155,157,160,163,
+165,168,170,173,175,178,180,183,185,188,190,193,196,
+198,201,203,206,208,211,213,216,218,221,224,226,229,
+231,234,236,239,241,244,246,249,251,254,251,249,246,
+244,241,239,236,234,231,229,226,224,
+221,218,216,213,211,208,206,203,201,198,196,193,190,
+188,185,183,180,178,175,173,170,168,165,163,160,157,
+155,152,150,147,145,142,140,137,135,132,130,127,124,
+122,119,117,114,112,109,107,104,102, 99, 97, 94, 91,
+ 89, 86, 84, 81, 79, 76, 74, 71, 69, 66, 64, 61, 58,
+ 56, 53, 51, 48, 46, 43, 41, 38, 36, 33, 30, 28, 25,
+ 23, 20, 18, 15, 13, 10,  8,  5,  3 };
+
+uint8_t sawtooth1[100] = {
+254,251,249,246,244,241,239,236,234,231,229,226,224,
+221,218,216,213,211,208,206,203,201,198,196,193,190,
+188,185,183,180,178,175,173,170,168,165,163,160,157,
+155,152,150,147,145,142,140,137,135,132,130,127,124,
+122,119,117,114,112,109,107,104,102, 99, 97, 94, 91,
+ 89, 86, 84, 81, 79, 76, 74, 71, 69, 66, 64, 61, 58,
+ 56, 53, 51, 48, 46, 43, 41, 38, 36, 33, 30, 28, 25,
+ 23, 20, 18, 15, 13, 10,  8,  5,  3 };
+
+void P_calc()
+{
+    int dutyp2;
+    double duty;
+    Vdc = (int)((50 * PORTD)/255);
+    if(Vdc<16){Vdc = 16;}
+    duty = 3.1415 - 2*(acos((1.11* V0rms)/Vdc));
+    dutyp = (int)((duty/3.1415)*100);
+    dutyp2 = dutyp*2;
+    P= sawtooth1[dutyp2-1];
+}
+void main() 
+{
+    int count=0;
+    //dutyp = 50;
+    P_calc();
+    D0_DIR = 1;
+    D1_DIR = 0;
+    D2_DIR = 0;
+    D3_DIR = 0;
+    D4_DIR = 1;
+    D5_DIR = 1;
+    D6_DIR = 0;
+    D7_DIR = 0;
+    D0     = 0;
+    D1     = 0;
+    D2     = 0;
+    D3     = 0;
+    D4     = 0;
+    D5     = 0;
+    D6     = 0;
+    D7     = 0;
+    while(1)
+    {
+        count ++; if(count>1) {count = 0;}
+        for(int k=0; k<200; k++)
+        {
+            if (P< triangle[k]) {D1=1;}
+            else {D1 = 0;}
+            
+            if(count%2 == 0) {D2 = 1; D3 = 0;}
+            if(count%2 != 0) {D2 = 0; D3 = 1;}
+            
+            __delay_us(40);
+        }
+    }
+}
