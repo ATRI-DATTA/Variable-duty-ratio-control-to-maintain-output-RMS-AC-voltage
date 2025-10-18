@@ -1,0 +1,1 @@
+For variable input DC voltage values to an inverter we wish to have a constant sinusoidal AC RMS voltage at the output of a single phase inverter with resonant converter. So, we control the duty ratio of the pulses to the IGBT gates to achieve variable quasi-square waves at the inverter output in accordance with the input DC voltage
